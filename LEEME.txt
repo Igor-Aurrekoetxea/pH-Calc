@@ -1,0 +1,53 @@
+SIMULADOR DE pH
+===============
+
+Dos pestañas:
+- Preparación de disoluciones: HA y A-, cantidad en g o mL, PM,
+  densidad (solo necesaria al trabajar en mL), pKa y volumen final.
+- Ajuste de pH: toma una alícuota de la disolución preparada y añade HCl
+  o NaOH, indicando concentración (M) y volumen añadido (µL).
+
+La segunda pestaña se habilita tras preparar una disolución válida.
+En ambas, la tira se colorea en cuatro bandas y se puede arrastrar
+libremente sobre la escala 0–14, incluso entre dos valores enteros,
+manteniendo su tamaño. El pH-metro está oculto por defecto.
+
+Cada ajuste se calcula con una nueva alícuota de la disolución original.
+El cálculo inicial emplea Henderson-Hasselbalch para el tampón y
+resuelve el equilibrio químico para un único reactivo. El ajuste
+resuelve el balance de masa y carga, incluye dilución y exceso de
+reactivo fuerte. Se supone una disolución ideal a 25 °C.
+La escala de colores es una aproximación docente, no una calibración
+experimental. El valor matemático puede quedar fuera de 0–14.
+
+WINDOWS — USO SIN INSTALACIÓN
+Descarga Simulador_pH.html y ábrelo con Edge, Chrome o Firefox.
+También puedes extraer este ZIP y abrir index.html directamente.
+No son necesarios Internet ni complementos de Flash.
+
+WINDOWS — INSTALACIÓN COMO PWA
+1. Extrae TODOS los archivos en una misma carpeta.
+2. Si tienes Python 3 instalado, ejecuta INICIAR_WINDOWS.cmd.
+   Se iniciará un servidor local exclusivamente en 127.0.0.1:8766
+   y se abrirá http://127.0.0.1:8766/index.html en el navegador.
+   Si se abre otro navegador, copia la dirección en Edge o Chrome.
+3. En Edge utiliza menú … > Aplicaciones > Instalar este sitio como
+   aplicación. En Chrome utiliza la opción de instalación de la barra
+   de direcciones o del menú.
+4. Abre la instalación y espera la carga inicial antes de probar
+   el modo sin conexión. Puedes cerrar el servidor con Ctrl+C;
+   el funcionamiento offline depende de la caché del navegador.
+
+IPHONE — INSTALACIÓN COMO PWA
+1. Publica index.html, manifest.webmanifest, sw.js, icon-192.png e
+   icon-512.png juntos en la misma carpeta de un servidor HTTPS.
+   Este ZIP contiene los archivos necesarios, no un enlace alojado.
+2. Abre la dirección HTTPS correspondiente en Safari.
+3. Pulsa Compartir > Añadir a pantalla de inicio.
+4. Abre el nuevo icono y espera a que termine la primera carga.
+   Después se puede usar el modo sin conexión si Safari conserva
+   la caché. No requiere App Store ni archivo IPA.
+
+El simulador funciona de forma local; no transmite los datos de las
+disoluciones a un servidor. Es una herramienta didáctica, no un
+instrumento de laboratorio calibrado.

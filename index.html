@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Simulador pH">
+<meta name="description" content="Simulador didáctico de preparación de disoluciones y ajuste del pH.">
+<title>Simulador de pH</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{color-scheme:light dark;background:#f4f7f8}
+@media(prefers-color-scheme:dark){:root{background:#19252d}}
+html,body{margin:0;min-height:100%}
+body{box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+#ph-demo-v5{
+  max-width:1100px;margin:0 auto;
+}
+@supports not (color:light-dark(white,black)){
+ #ph-demo-v5{--lab-paper:#f4f7f8;--lab-card:#fff;--lab-ink:#203945;--lab-muted:#57727d;--lab-border:#d5e0e5;--lab-teal:#23657a;color-scheme:light}
+ @media(prefers-color-scheme:dark){#ph-demo-v5{--lab-paper:#19252d;--lab-card:#233440;--lab-ink:#e8f0f3;--lab-muted:#b3c9d2;--lab-border:#405562;--lab-teal:#73b8cd;color-scheme:dark}}
+}
+@media(max-width:600px){
+ body{padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+ #ph-demo-v5 input:not([type=checkbox]):not([type=range]),#ph-demo-v5 select{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div id="ph-demo-v5">
+<style>
+#ph-demo-v5{--lab-paper:light-dark(#f4f7f8,#19252d);--lab-card:light-dark(#fff,#233440);--lab-ink:light-dark(#203945,#e8f0f3);--lab-muted:light-dark(#57727d,#b3c9d2);--lab-border:light-dark(#d5e0e5,#405562);--lab-teal:light-dark(#23657a,#73b8cd);color-scheme:light dark;color:var(--lab-ink);font:14px/1.4 system-ui,sans-serif}
+#ph-demo-v5 *{box-sizing:border-box}
+#ph-demo-v5 .lab-shell{overflow:hidden;border:1px solid var(--lab-border);border-radius:14px;background:var(--lab-paper)}
+#ph-demo-v5 .lab-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;background:#172d3a;color:#fff}
+#ph-demo-v5 .lab-header strong{font-size:19px;font-weight:650;letter-spacing:-.03em}
+#ph-demo-v5 .lab-header small{color:#c1d5de;font-size:12px;white-space:nowrap}
+#ph-demo-v5 .lab-tabs{display:flex;gap:0;border-bottom:1px solid var(--lab-border);padding:0 12px;background:var(--lab-card)}
+#ph-demo-v5 .lab-tab{border:0;border-bottom:3px solid transparent;padding:12px 13px;background:transparent;color:var(--lab-muted);font:inherit;font-weight:600}
+#ph-demo-v5 .lab-tab.active{border-bottom-color:var(--lab-teal);color:var(--lab-teal)}
+#ph-demo-v5 .lab-tab:disabled{opacity:.55}
+#ph-demo-v5 .lab-content{padding:14px;display:grid;gap:12px}
+#ph-demo-v5 .lab-panel{border:1px solid var(--lab-border);border-radius:11px;background:var(--lab-card);padding:14px;min-width:0}
+#ph-demo-v5 .lab-section-title{font-size:15px;font-weight:650;margin-bottom:12px}
+#ph-demo-v5 .lab-grid{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1.35fr) minmax(0,1.05fr) minmax(70px,.5fr);gap:10px;align-items:start}
+#ph-demo-v5 .reagent{min-width:0;display:grid;gap:8px;justify-items:stretch}
+#ph-demo-v5 .lab-name{text-align:center;font-size:21px;font-weight:650;line-height:1.15}
+#ph-demo-v5 .lab-name small{display:block;color:var(--lab-muted);font-size:11px;font-weight:500;line-height:1.5}
+#ph-demo-v5 .bottle{position:relative;padding:14px 8px 17px;border-radius:26px 26px 12px 12px;background:linear-gradient(90deg,#654024,#a86a36 19%,#bc864d 44%,#a77439 74%,#65401f);box-shadow:inset 0 0 0 1px #684a2c,inset 6px 0 8px #fff3,inset -4px 0 7px #34210f33,0 3px 4px #0001;min-height:188px;margin-top:22px}
+#ph-demo-v5 .bottle.base{background:linear-gradient(90deg,#456271,#8cabb7 20%,#b4c6cc 45%,#7d9ca8 76%,#415d6a);box-shadow:inset 0 0 0 1px #607782,inset 6px 0 8px #fff4,inset -4px 0 7px #20374044,0 3px 4px #0001}
+#ph-demo-v5 .cap{position:absolute;top:-23px;left:20%;width:60%;height:28px;border:1px solid #1e3843;border-radius:6px 6px 3px 3px;background:repeating-linear-gradient(90deg,#263f49 0 4px,#344f5b 4px 7px);box-shadow:0 2px 3px #0003}
+#ph-demo-v5 .bottle-label{position:relative;background:#f7f3e7;color:#263944;border:1px solid #c9c4b8;border-radius:4px;padding:8px 6px;display:grid;gap:8px;box-shadow:0 1px 5px #34210c44}
+#ph-demo-v5 .bottle-label .b-label{font-size:12px;font-weight:650}
+#ph-demo-v5 .bottle-label small{font-size:11px;color:#4d626b}
+#ph-demo-v5 input:not([type=checkbox]):not([type=range]),#ph-demo-v5 select{min-width:0;width:100%;font:inherit;border:1px solid var(--lab-border);border-radius:7px;padding:8px;color:var(--lab-ink);background:var(--lab-card);font-variant-numeric:tabular-nums}
+#ph-demo-v5 .bottle-label input{border-color:#b9c9cd!important;background:#fff!important;color:#233945!important;padding:7px 5px!important}
+#ph-demo-v5 .lab-field{display:grid;gap:4px;min-width:0}
+#ph-demo-v5 .lab-field label,#ph-demo-v5 .lab-small-label{font-size:12px;font-weight:650}
+#ph-demo-v5 .qty{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:4px}
+#ph-demo-v5 .lab-value{background:var(--lab-paper);border:1px solid var(--lab-border);border-radius:8px;padding:8px 6px;text-align:center;min-height:60px}
+#ph-demo-v5 .lab-value span{display:block;font-size:12px;color:var(--lab-muted);font-weight:550}
+#ph-demo-v5 .lab-value strong{display:block;font-weight:650;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#ph-demo-v5 .center{display:grid;gap:8px;min-width:0}
+#ph-demo-v5 .beaker-art{width:100%;height:auto;max-height:202px;display:block;margin:auto}
+#ph-demo-v5 .scale-art{display:grid;grid-template-columns:1fr 48px;align-items:center;gap:6px;padding:9px 10px 11px;background:linear-gradient(#c0cbd0,#899ba4);border:1px solid #738b97;border-radius:12px 12px 8px 8px;box-shadow:0 3px 0 #536971;color:#304853}
+#ph-demo-v5 .scale-read{border-radius:4px;min-width:0;background:#cce0d4;color:#264237;text-align:center;padding:6px 4px;font:600 16px/1.2 ui-monospace,monospace;white-space:nowrap;box-shadow:inset 0 0 0 1px #6b8a7f}
+#ph-demo-v5 .scale-buttons{display:grid;grid-template-columns:1fr;gap:3px}
+#ph-demo-v5 .scale-art b{font-size:9px;text-align:center;padding:3px 1px;border-radius:4px;color:#f9fbfc;background:#516a77;font-weight:550;border:1px solid #3c5260;white-space:nowrap}
+#ph-demo-v5 .center-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ph-demo-v5 .sample{display:flex;flex-direction:column;align-items:center;gap:15px;padding-top:4px}
+#ph-demo-v5 .strip{display:flex;flex-direction:column;gap:4px;padding:5px 5px 6px;border:1px solid #b9b8a9;border-radius:3px;background:#f7f4e9;box-shadow:0 2px 5px #0002}
+#ph-demo-v5 .strip.sample-strip{width:32px;height:176px;padding-top:55px}
+#ph-demo-v5 .pad{flex:1;background:#e8d8a4;min-height:10px;border-radius:1px;box-shadow:inset 0 0 0 .4px #0002}
+#ph-demo-v5 .lab-btn{font:inherit;font-weight:600;padding:8px 12px;border:1px solid var(--lab-border);border-radius:8px;background:var(--lab-card);color:var(--lab-ink)}
+#ph-demo-v5 .lab-btn.primary{background:#23657a;color:#fff;border-color:#23657a}
+#ph-demo-v5 .lab-btn:disabled{opacity:.5}
+#ph-demo-v5 .lab-actions{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+#ph-demo-v5 .lab-actions .lab-btn{font-size:12px}
+#ph-demo-v5 .lab-error{font-size:12px;color:light-dark(#a32332,#ffb4bc);margin-top:8px}
+#ph-demo-v5 .lab-error:empty{display:none}
+#ph-demo-v5 .comparison-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,155px);gap:14px;align-items:center}
+#ph-demo-v5 .reference{min-width:0}
+#ph-demo-v5 .track{position:relative;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;align-items:end;margin:8px 0 8px;padding:0 3px 6px;border:1px solid var(--lab-border);border-radius:7px;background:var(--lab-paper)}
+#ph-demo-v5 .ref-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+#ph-demo-v5 .ref-num{font-size:11px;font-weight:650;line-height:19px;color:var(--lab-ink)}
+#ph-demo-v5 .ref-strip{display:grid;grid-template-rows:repeat(4,1fr);gap:3px;width:100%;height:85px;background:#f7f4e9;border:1px solid #aeb0a4;border-radius:2px;padding:4px 2px}
+#ph-demo-v5 .ref-pad{border-radius:1px;box-shadow:inset 0 0 0 .4px #0002}
+#ph-demo-v5 .moving{position:absolute;top:21px;left:50%;width:14px;transform:translateX(-50%);height:85px;display:grid;grid-template-rows:repeat(4,1fr);gap:3px;border-radius:2px;padding:4px 1px;background:#f7f4e9;border:1px solid #b9b8a9;outline:1.5px solid var(--lab-teal);outline-offset:1px;box-shadow:0 2px 4px #0003;cursor:grab;touch-action:none;z-index:2}
+#ph-demo-v5 .moving:active{cursor:grabbing}
+#ph-demo-v5 .moving[hidden]{display:none}
+#ph-demo-v5 .move-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ph-demo-v5 .move-row input{min-width:80px;flex:1;accent-color:var(--lab-teal)}
+#ph-demo-v5 .move-row span{font-size:12px;color:var(--lab-muted)}
+#ph-demo-v5 .meter{display:grid;gap:10px;align-content:center;min-width:0}
+#ph-demo-v5 .meter label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:650}
+#ph-demo-v5 .meter input{width:17px;height:17px;accent-color:var(--lab-teal)}
+#ph-demo-v5 .meter-display{padding:12px 8px;border:1px solid var(--lab-border);border-radius:10px;background:var(--lab-paper);text-align:center;min-height:70px;display:grid;place-items:center}
+#ph-demo-v5 .meter-display strong{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#ph-demo-v5 .meter-note{font-size:11px;color:var(--lab-muted);text-align:center;min-height:15px}
+#ph-demo-v5 .lab-caption{font-size:11px;color:var(--lab-muted);text-align:center;margin:0}
+#ph-demo-v5 [aria-invalid=true]{outline:2px solid light-dark(#c33b4c,#ff8e9b)}
+@media(max-width:600px){#ph-demo-v5 .lab-content{padding:8px}#ph-demo-v5 .lab-panel{padding:10px}#ph-demo-v5 .lab-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 9px}#ph-demo-v5 .reagent.acid{grid-column:1;grid-row:1}#ph-demo-v5 .reagent.conjugate{grid-column:2;grid-row:1}#ph-demo-v5 .center{grid-column:1;grid-row:2}#ph-demo-v5 .sample{grid-column:2;grid-row:2;justify-content:center}#ph-demo-v5 .comparison-grid{grid-template-columns:1fr;gap:10px}#ph-demo-v5 .meter{grid-template-columns:1fr 1fr;align-items:center}#ph-demo-v5 .meter-note{grid-column:1/-1}#ph-demo-v5 .ref-num{font-size:10px}#ph-demo-v5 .ref-strip{padding:4px 1px}#ph-demo-v5 .lab-header{padding:14px 12px}#ph-demo-v5 .lab-header small{display:none}}
+
+#ph-demo-v5 .lab-content[hidden]{display:none}
+#ph-demo-v5 .adjust-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(80px,.55fr);gap:20px;align-items:start;max-width:680px;margin:0 auto}
+#ph-demo-v5 .adjust-vessel,#ph-demo-v5 .adjust-reagent{display:grid;gap:8px;min-width:0}
+#ph-demo-v5 .adjust-art{width:100%;height:220px;display:block;margin:auto}
+#ph-demo-v5 .adjust-label{font-size:13px;font-weight:650;text-align:center}
+#ph-demo-v5 .adjust-reagent .adjust-art{max-width:136px}
+#ph-demo-v5 .adjust-grid .sample{padding-top:0}
+#ph-demo-v5 .adjust-grid .sample-strip{height:200px;padding-top:68px}
+#ph-demo-v5 .adjust-fields{display:grid;gap:9px}
+#ph-demo-v5 .adjust-available{font-size:12px;color:var(--lab-muted);text-align:left}
+@media(max-width:600px){#ph-demo-v5 .adjust-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 10px}#ph-demo-v5 .adjust-grid .sample{grid-row:2;grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;padding:0;gap:12px}#ph-demo-v5 .adjust-grid .sample-strip{height:155px;padding-top:44px}#ph-demo-v5 .adjust-art{height:160px}#ph-demo-v5 .adjust-label{font-size:12px}#ph-demo-v5 .lab-tab{font-size:13px;padding:12px 9px}}
+</style>
+<div class="lab-shell">
+<header class="lab-header"><strong>Simulador de pH</strong><small>Equilibrio ácido–base</small></header>
+<div class="lab-tabs" role="tablist" aria-label="Pestañas de la aplicación"><button type="button" class="lab-tab active" id="ph-tab-prep" role="tab" aria-selected="true" aria-controls="ph-prep">Preparación de disoluciones</button><button type="button" class="lab-tab" id="ph-tab-adjust" role="tab" aria-selected="false" aria-controls="ph-adjust" disabled title="Prepara primero una disolución">Ajuste de pH</button></div>
+<div class="lab-content" id="ph-prep" role="tabpanel" aria-labelledby="ph-tab-prep">
+<section class="lab-panel">
+<div class="lab-section-title">Preparar la disolución</div>
+<div class="lab-grid">
+<div class="reagent acid">
+<div class="lab-name">HA<small>Ácido</small></div>
+<div class="bottle"><div class="cap"></div><div class="bottle-label">
+<label class="lab-field"><span class="b-label">PM <small>(g/mol)</small></span><input id="ph-pmh" inputmode="decimal" placeholder="—" aria-label="PM del ácido"></label>
+<label class="lab-field"><span class="b-label">d <small>(g/mL)</small></span><input id="ph-dh" inputmode="decimal" placeholder="—" aria-label="Densidad del ácido"></label>
+</div></div>
+<label class="lab-small-label" for="ph-qh">Cantidad de HA</label><div class="qty"><input id="ph-qh" inputmode="decimal" placeholder="0" aria-label="Cantidad de ácido"><select id="ph-uh" aria-label="Unidad del ácido"><option>g</option><option>mL</option></select></div>
+<div class="lab-value"><span>[HA] (M)</span><strong id="ph-ch">—</strong></div>
+</div>
+<div class="center">
+<svg class="beaker-art" viewBox="0 0 240 205" role="img" aria-label="Vaso de precipitados de vidrio con disolución sobre una balanza">
+<defs><linearGradient id="ph-glass" x1="0" x2="1"><stop stop-color="#b6d6de" stop-opacity=".85"/><stop offset=".20" stop-color="#e6f4f5" stop-opacity=".7"/><stop offset=".5" stop-color="#cbe4e9" stop-opacity=".25"/><stop offset=".76" stop-color="#d5e9ec" stop-opacity=".55"/><stop offset="1" stop-color="#86b2bf" stop-opacity=".8"/></linearGradient><linearGradient id="ph-liquid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d4f1f0" stop-opacity=".8"/><stop offset="1" stop-color="#6ac4cc" stop-opacity=".70"/></linearGradient></defs>
+<ellipse cx="120" cy="188" rx="88" ry="13" fill="#627c86" opacity=".24"/>
+<path d="M37 179 V188 Q120 209 203 188 V179" fill="#a2b3bb" stroke="#718a96" stroke-width="1.5"/><ellipse cx="120" cy="179" rx="83" ry="15" fill="#ced9de" stroke="#819ca6" stroke-width="1.5"/>
+<path d="M60 26 L64 163 Q65 178 120 178 Q175 178 176 163 L180 27 Q169 30 180 16 Q120 4 60 17 Z" fill="url(#ph-glass)" stroke="#719da9" stroke-width="2"/>
+<path id="ph-water" d="M65 83 Q120 94 176 83 L174 162 Q174 175 120 175 Q66 175 66 162 Z" fill="url(#ph-liquid)" opacity=".38"/>
+<ellipse cx="120" cy="22" rx="60" ry="11" fill="#d4ecef" fill-opacity=".4" stroke="#729ba7" stroke-width="2"/>
+<path d="M70 35 L74 154" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#618b99" stroke-width="1.5" opacity=".85"><path d="M151 51h20 M160 66h11 M151 81h20 M160 96h11 M151 111h20 M160 126h11 M151 141h20 M160 156h11"/></g>
+<path d="M79 164 Q120 174 158 164" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+</svg>
+<div class="scale-art" aria-label="Balanza ilustrativa, sin controles activos"><div class="scale-read" id="ph-weight">— g</div><div class="scale-buttons"><b>⏻ ON/OFF</b><b>TARA</b></div></div>
+<div class="center-fields"><label class="lab-field"><span>pKa</span><input id="ph-pka" inputmode="decimal" placeholder="—" aria-label="pKa"></label><label class="lab-field"><span>Vt (mL)</span><input id="ph-vol" inputmode="decimal" placeholder="—" aria-label="Volumen total en mililitros"></label></div>
+<div class="lab-value"><span>[ ]t (M)</span><strong id="ph-ct">—</strong></div>
+</div>
+<div class="reagent conjugate">
+<div class="lab-name">A⁻<small>Base conjugada</small></div>
+<div class="bottle base"><div class="cap"></div><div class="bottle-label">
+<label class="lab-field"><span class="b-label">PM <small>(g/mol)</small></span><input id="ph-pma" inputmode="decimal" placeholder="—" aria-label="PM de la base conjugada"></label>
+<label class="lab-field"><span class="b-label">d <small>(g/mL)</small></span><input id="ph-da" inputmode="decimal" placeholder="—" aria-label="Densidad de la base conjugada"></label>
+</div></div>
+<label class="lab-small-label" for="ph-qa">Cantidad de A⁻</label><div class="qty"><input id="ph-qa" inputmode="decimal" placeholder="0" aria-label="Cantidad de base conjugada"><select id="ph-ua" aria-label="Unidad de la base conjugada"><option>g</option><option>mL</option></select></div>
+<div class="lab-value"><span>[A⁻] (M)</span><strong id="ph-ca">—</strong></div>
+</div>
+<div class="sample"><div class="lab-name">pH<small>Tira reactiva</small></div><div class="strip sample-strip" id="ph-sample" role="img" aria-label="Tira de pH sin usar"><div class="pad"></div><div class="pad"></div><div class="pad"></div><div class="pad"></div></div><p class="lab-caption" id="ph-sample-caption">Sin utilizar</p></div>
+</div>
+<div class="lab-actions"><button class="lab-btn primary" id="ph-mix">Preparar mezcla</button><button class="lab-btn" id="ph-reset">Limpiar</button></div>
+<div class="lab-error" id="ph-error" role="alert"></div>
+</section>
+<section class="lab-panel">
+<div class="lab-section-title">Comparación con la escala de pH</div>
+<div class="comparison-grid">
+<div class="reference"><div id="ph-track" class="track" role="group" aria-label="Escala de pH del cero al catorce con cuatro bandas por columna"><div class="moving" id="ph-moving" role="img" aria-label="Tira de muestra desplazable" hidden><div class="pad"></div><div class="pad"></div><div class="pad"></div><div class="pad"></div></div></div><div class="move-row"><input type="range" min="0" max="14" step="0.01" value="7" id="ph-position" aria-label="Posición de la tira sobre la escala" disabled><span id="ph-poslabel">Desplazar tira</span></div></div>
+<div class="meter"><label><input id="ph-show" type="checkbox" disabled> pH-metro</label><div class="meter-display" aria-live="polite"><strong id="ph-reading">•••</strong></div><div class="meter-note" id="ph-method">Valor oculto</div></div>
+</div>
+</section>
+</div>
+<div class="lab-content" id="ph-adjust" role="tabpanel" aria-labelledby="ph-tab-adjust" hidden>
+<section class="lab-panel">
+<div class="lab-section-title">Ajustar el pH de la disolución</div>
+<div class="adjust-grid">
+<div class="adjust-vessel">
+<div class="adjust-label">Disolución preparada</div>
+<svg class="adjust-art" viewBox="0 0 220 225" role="img" aria-label="Vaso de precipitados con una alícuota de la disolución">
+<defs><linearGradient id="ph-adj-glass" x1="0" x2="1"><stop stop-color="#b6d6de" stop-opacity=".85"/><stop offset=".20" stop-color="#e6f4f5" stop-opacity=".7"/><stop offset=".5" stop-color="#cbe4e9" stop-opacity=".25"/><stop offset=".76" stop-color="#d5e9ec" stop-opacity=".55"/><stop offset="1" stop-color="#86b2bf" stop-opacity=".8"/></linearGradient><linearGradient id="ph-adj-liquid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d4f1f0" stop-opacity=".7"/><stop offset="1" stop-color="#6ac4cc" stop-opacity=".75"/></linearGradient></defs>
+<ellipse cx="110" cy="210" rx="76" ry="9" fill="#627c86" opacity=".19"/>
+<path d="M43 32 L47 188 Q48 204 110 204 Q171 204 172 188 L176 33 Q190 27 180 19 Q110 4 43 20 Z" fill="url(#ph-adj-glass)" stroke="#719da9" stroke-width="2"/>
+<path id="ph-adj-water" d="M47 98 Q110 110 175 98 L170 187 Q167 201 110 201 Q53 201 49 187 Z" fill="url(#ph-adj-liquid)" opacity=".8"/>
+<ellipse cx="109" cy="24" rx="67" ry="12" fill="#e1f4f6" fill-opacity=".4" stroke="#729ba7" stroke-width="2"/>
+<path d="M56 40 L60 179" stroke="#fff" stroke-opacity=".85" stroke-width="6" stroke-linecap="round"/>
+<g stroke="#618b99" stroke-width="1.5" opacity=".85"><path d="M143 55h23 M153 71h13 M143 87h23 M153 103h13 M143 119h23 M153 135h13 M143 151h23 M153 167h13 M143 183h23"/></g>
+<path d="M67 189 Q110 200 157 189" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+</svg>
+<label class="lab-field"><span>Vdis (mL)</span><input id="ph-adj-vdis" inputmode="decimal" placeholder="—" aria-label="Volumen de disolución en mililitros"></label>
+<div class="adjust-available" id="ph-adj-available"></div>
+</div>
+<div class="adjust-reagent">
+<div class="adjust-label">Reactivo de ajuste</div>
+<svg class="adjust-art" viewBox="0 0 136 225" role="img" aria-label="Tubo de ensayo con disolución de HCl o NaOH">
+<defs><linearGradient id="ph-tube-glass"><stop stop-color="#91b5c3" stop-opacity=".8"/><stop offset=".22" stop-color="#e9f3f5" stop-opacity=".9"/><stop offset=".55" stop-color="#d0e7eb" stop-opacity=".4"/><stop offset="1" stop-color="#7099a9" stop-opacity=".8"/></linearGradient><linearGradient id="ph-tube-liquid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d5eef0" stop-opacity=".85"/><stop offset="1" stop-color="#73bbc4" stop-opacity=".7"/></linearGradient></defs>
+<ellipse cx="68" cy="210" rx="39" ry="6" fill="#506c78" opacity=".18"/>
+<path d="M39 17H97L94 173Q93 203 68 204Q43 203 42 173Z" fill="url(#ph-tube-glass)" stroke="#719da9" stroke-width="2"/>
+<path d="M43 92Q68 98 93 92L91 173Q90 199 68 200Q46 199 45 173Z" fill="url(#ph-tube-liquid)"/>
+<ellipse cx="68" cy="18" rx="29" ry="6.5" fill="#e3f3f6" stroke="#719da9" stroke-width="2"/>
+<path d="M49 32L51 169" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#7097a4" stroke-width="1.4"><path d="M79 54h11 M84 70h6 M79 86h11 M84 102h6 M79 118h11 M84 134h6 M79 150h11"/></g>
+<rect x="37" y="62" width="62" height="28" rx="3" fill="#f3f2e7" stroke="#a5b4b6"/>
+<text id="ph-adj-tube-label" x="68" y="80" text-anchor="middle" fill="#2a4652" font-size="15" font-weight="600">HCl</text>
+</svg>
+<div class="adjust-fields">
+<label class="lab-field"><span>Disolución</span><select id="ph-adj-reagent" aria-label="Reactivo de ajuste"><option value="hcl">HCl</option><option value="naoh">NaOH</option></select></label>
+<label class="lab-field"><span>Concentración (M)</span><input id="ph-adj-conc" inputmode="decimal" placeholder="—" aria-label="Concentración molar del reactivo"></label>
+<label class="lab-field"><span>V (µL)</span><input id="ph-adj-vol" inputmode="decimal" placeholder="—" aria-label="Volumen añadido en microlitros"></label>
+</div>
+</div>
+<div class="sample"><div class="lab-name">pH<small>Tira reactiva</small></div><div class="strip sample-strip" id="ph-adj-sample" role="img" aria-label="Tira de pH sin usar"><div class="pad"></div><div class="pad"></div><div class="pad"></div><div class="pad"></div></div><p class="lab-caption" id="ph-adj-sample-caption">Sin utilizar</p></div>
+</div>
+<div class="lab-actions"><button class="lab-btn primary" id="ph-adj-mix">Añadir y calcular</button><button class="lab-btn" id="ph-adj-reset">Limpiar</button></div>
+<div class="lab-error" id="ph-adj-error" role="alert"></div>
+</section>
+<section class="lab-panel">
+<div class="lab-section-title">Comparación con la escala de pH</div>
+<div class="comparison-grid">
+<div class="reference"><div id="ph-adj-track" class="track" role="group" aria-label="Escala de pH del cero al catorce con cuatro bandas por columna"><div class="moving" id="ph-adj-moving" role="img" aria-label="Tira de muestra desplazable" hidden><div class="pad"></div><div class="pad"></div><div class="pad"></div><div class="pad"></div></div></div><div class="move-row"><input type="range" min="0" max="14" step="0.01" value="7" id="ph-adj-position" aria-label="Posición de la tira sobre la escala" disabled><span id="ph-adj-poslabel">Desplazar tira</span></div></div>
+<div class="meter"><label><input id="ph-adj-show" type="checkbox" disabled> pH-metro</label><div class="meter-display" aria-live="polite"><strong id="ph-adj-reading">•••</strong></div><div class="meter-note" id="ph-adj-method">Valor oculto</div></div>
+</div>
+</section>
+</div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('ph-demo-v5');
+const $=id=>root.querySelector('#ph-'+id);
+const palette=[
+['#932947','#cf9b46','#e7a000','#c04720'],['#8f173c','#d19a41','#e1a000','#ba3b19'],['#9b2530','#cb953d','#e1a000','#b9320d'],['#b44026','#c99039','#e1a000','#b83312'],['#bd6420','#c28b36','#dca000','#af3312'],['#d98d04','#b3843e','#d99c08','#b13d24'],['#dd9105','#8d8050','#d99b12','#ad432d'],['#db8c03','#53584a','#d9910c','#af3d27'],['#d98b03','#303d3b','#d98b06','#af3b20'],['#d88b04','#233c49','#b45b09','#a22b15'],['#d88902','#203745','#933717','#9e200f'],['#d48701','#203b46','#702b3c','#902920'],['#d48602','#34474d','#744052','#70413a'],['#d38802','#394a4e','#744556','#523739'],['#d18701','#34464b','#794355','#443743']
+];
+const countFields=['pmh','dh','qh','uh','pma','da','qa','ua','pka','vol'];
+const track=$('track'),adjTrack=$('adj-track');
+function makeScale(target){palette.forEach((cols,i)=>{
+const item=document.createElement('div');item.className='ref-item';
+const label=document.createElement('span');label.className='ref-num';label.textContent=i;
+const strip=document.createElement('div');strip.className='ref-strip';strip.setAttribute('aria-label','pH '+i);
+cols.forEach(c=>{const el=document.createElement('div');el.className='ref-pad';el.style.backgroundColor=c;strip.append(el)});
+item.append(label,strip);target.append(item);
+})}
+makeScale(track);makeScale(adjTrack);
+let result=null,adjustResult=null;
+let activeTab='prep';
+const n=id=>{const x=$(id).value.trim().replace(',','.');return x===''?NaN:Number(x)};
+const fmt=(x,d=5)=>x!==0&&Math.abs(x)<.00001?x.toExponential(3).replace('.',','):new Intl.NumberFormat('es-ES',{maximumSignificantDigits:d}).format(x);
+const invalid=(id,message)=>{$(id).setAttribute('aria-invalid','true');throw Error(message)};
+function mass(q,pm,d,u,which){
+const amount=$(q).value.trim()===''?0:n(q);
+if(!Number.isFinite(amount)||amount<0)invalid(q,'Introduce una cantidad no negativa de '+which+'.');
+if(amount===0)return {m:0,moles:0};
+const molar=n(pm);if(!(molar>0)||!Number.isFinite(molar))invalid(pm,'El PM de '+which+' debe ser positivo.');
+const density=n(d);if($(u).value==='mL'&&(!(density>0)||!Number.isFinite(density)))invalid(d,'Introduce una densidad positiva de '+which+' para convertir mL en gramos.');
+const m=amount*($(u).value==='mL'?density:1),moles=m/molar;
+if(!Number.isFinite(m)||!Number.isFinite(moles)||moles<=0)invalid(q,'La cantidad de '+which+' queda fuera del intervalo numérico.');
+return {m,moles};
+}
+function equilibrium(ca,cb,pka){
+ const ct=ca+cb,ka=10**(-pka),kw=1e-14;
+ // Charge balance, assuming monovalent conjugate salt and ideal solution:
+ // [H+] + C_A = [OH-] + C_t * K_a/(K_a+[H+]).
+ function residual(ph){const h=10**(-ph);return h+cb-kw/h-ct*(ka/(ka+h))}
+ let lo=-100,hi=100;
+ for(let i=0;i<180;i++){const mid=(lo+hi)/2;if(residual(mid)>0)lo=mid;else hi=mid;}
+ return(lo+hi)/2;
+}
+function colorAt(ph){
+ const p=Math.min(14,Math.max(0,ph)),i=Math.floor(p),j=Math.min(i+1,14),f=p-i;
+ return palette[i].map((c,k)=>{
+ const a=c.match(/[\da-f]{2}/gi).map(x=>parseInt(x,16)),b=palette[j][k].match(/[\da-f]{2}/gi).map(x=>parseInt(x,16));
+ return 'rgb('+a.map((v,l)=>Math.round(v+(b[l]-v)*f)).join(',')+')';
+ });
+}
+function paint(el,colors){el.querySelectorAll('.pad').forEach((pad,i)=>pad.style.backgroundColor=colors?colors[i]:'#e8d8a4')}
+function scaleCenter(cell){const r=cell.getBoundingClientRect();return r.left+r.width/2}
+function placeStrip(target,prefix,value){
+ const v=Math.max(0,Math.min(14,Math.round(Number(value)*100)/100));
+ const cells=target.querySelectorAll('.ref-strip'),reference=cells[0].getBoundingClientRect(),bounds=target.getBoundingClientRect();
+ const i=Math.floor(v),j=Math.min(14,i+1),f=v-i;
+ const x=scaleCenter(cells[i])*(1-f)+scaleCenter(cells[j])*f;
+ const moving=$(prefix+'moving');
+ $(prefix+'position').value=v;
+ moving.style.width=(reference.width*.64)+'px';moving.style.height=reference.height+'px';
+ moving.style.left=(x-bounds.left-target.clientLeft)+'px';moving.style.top=(reference.top-bounds.top-target.clientTop)+'px';
+ $(prefix+'poslabel').textContent='Comparar con '+new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(v);
+}
+function coordinateToPH(target,x){
+ const cells=Array.from(target.querySelectorAll('.ref-strip')),centers=cells.map(scaleCenter);
+ if(x<=centers[0])return 0;if(x>=centers[14])return 14;
+ for(let i=0;i<14;i++){if(x<=centers[i+1])return i+(x-centers[i])/(centers[i+1]-centers[i]);}
+ return 14;
+}
+function position(i){placeStrip(track,'',i)}
+function hideReading(){$('show').checked=false;showReading()}
+function showReading(){const show=$('show').checked&&result;$('reading').textContent=show?result.ph.toFixed(2).replace('.',','):'•••';$('method').textContent=show?result.method:'Valor oculto'}
+function clearResult(){
+ result=null;$('tab-adjust').disabled=true;$('tab-adjust').title='Prepara primero una disolución';clearAdjustment(true);if(activeTab==='adjust')switchTab('prep');['ch','ca','ct'].forEach(id=>$(id).textContent='—');$('weight').textContent='— g';$('water').setAttribute('opacity','.38');
+ paint($('sample'),null);$('sample').setAttribute('aria-label','Tira de pH sin usar');$('sample-caption').textContent='Sin utilizar';$('moving').hidden=true;$('position').disabled=true;$('poslabel').textContent='Desplazar tira';$('show').disabled=true;hideReading();
+}
+function calculate(){
+ $('error').textContent='';countFields.forEach(id=>$(id).removeAttribute('aria-invalid'));clearResult();
+ try{
+ const ha=mass('qh','pmh','dh','uh','HA'),a=mass('qa','pma','da','ua','A⁻'),vol=n('vol'),pka=n('pka');
+ if(!(vol>0)||!Number.isFinite(vol))invalid('vol','Introduce un volumen total positivo (mL).');
+ const ca=ha.moles/(vol/1000),cb=a.moles/(vol/1000),ct=ca+cb;
+ if(!(ct>0)||!Number.isFinite(ct))throw Error('Introduce al menos un reactivo en cantidad válida.');
+ if(!Number.isFinite(pka)||pka < -20||pka > 30)invalid('pka','Introduce un pKa válido (entre −20 y 30).');
+ // User-requested Henderson–Hasselbalch using prepared concentrations;
+ // exact ideal mass and charge balance for either pure component.
+ const buffer=ca>0&&cb>0;
+ const ph=buffer?pka+Math.log10(cb)-Math.log10(ca):equilibrium(ca,cb,pka);
+ result={ph,ca,cb,ct,vol,pka,method:buffer?'Henderson–Hasselbalch':'Equilibrio químico'};
+ $('tab-adjust').disabled=false;$('tab-adjust').title='';$('adj-available').textContent='Disponible: '+fmt(vol)+' mL';
+ $('ch').textContent=fmt(ca);$('ca').textContent=fmt(cb);$('ct').textContent=fmt(ct);
+ $('weight').textContent='— g';$('water').setAttribute('opacity','1');
+ const colors=colorAt(ph);paint($('sample'),colors);paint($('moving'),colors);
+ $('sample').setAttribute('aria-label','Tira de pH coloreada');$('sample-caption').textContent='Tira utilizada';
+ $('moving').hidden=false;$('position').disabled=false;$('show').disabled=false;position(7);hideReading();
+ }catch(e){$('error').textContent=e.message}
+}
+$('mix').onclick=calculate;
+$('reset').onclick=()=>{countFields.forEach(id=>{$(id).value=id==='uh'||id==='ua'?'g':'';$(id).removeAttribute('aria-invalid')});$('error').textContent='';clearResult()};
+$('show').addEventListener('change',showReading);
+$('position').addEventListener('input',e=>position(e.target.value));
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(result&&activeTab==='prep')position($('position').value)}).observe(track);
+countFields.forEach(id=>$(id).addEventListener('input',()=>{if(result)clearResult();$('error').textContent='';$(id).removeAttribute('aria-invalid')}));
+function drag(e){position(coordinateToPH(track,e.clientX))}
+$('moving').addEventListener('pointerdown',e=>{e.preventDefault();$('moving').setPointerCapture(e.pointerId);drag(e)});
+$('moving').addEventListener('pointermove',e=>{if($('moving').hasPointerCapture(e.pointerId))drag(e)});
+track.addEventListener('pointerdown',e=>{if(result&&!$('moving').contains(e.target))drag(e)});
+
+function switchTab(which){
+ if(which==='adjust'&&!result)return;
+ activeTab=which;
+ for(const id of ['prep','adjust']){
+  $(id).hidden=id!==which;
+  $('tab-'+id).classList.toggle('active',id===which);
+  $('tab-'+id).setAttribute('aria-selected',String(id===which));
+ }
+ if(which==='prep'&&result)position($('position').value);
+ if(which==='adjust'&&adjustResult)adjustPosition($('adj-position').value);
+}
+$('tab-prep').onclick=()=>switchTab('prep');
+$('tab-adjust').onclick=()=>switchTab('adjust');
+function solveAdjusted(ca,cb,pka,vdis,conc,vadd,reagent){
+ const originalL=vdis/1000,addL=vadd/1e6,finalL=originalL+addL;
+ const ct=(ca+cb)*(originalL/finalL);
+ const charge=(cb*originalL+(reagent==='naoh'?1:-1)*conc*addL)/finalL;
+ const ka=10**(-pka),kw=1e-14;
+ // All ions, including an excess of strong acid or base, enter the charge balance.
+ function residual(ph){
+  const h=10**(-ph),oh=kw/h;
+  const a=ct*(ka/(ka+h));
+  return h+charge-oh-a;
+ }
+ let lo=-100,hi=100;
+ for(let i=0;i<180;i++){const mid=(lo+hi)/2;if(residual(mid)>0)lo=mid;else hi=mid;}
+ return(lo+hi)/2;
+}
+const adjFields=['adj-vdis','adj-reagent','adj-conc','adj-vol'];
+function adjustPosition(i){placeStrip(adjTrack,'adj-',i)}
+function showAdjusted(){
+ const show=$('adj-show').checked&&adjustResult;
+ $('adj-reading').textContent=show?adjustResult.ph.toFixed(2).replace('.',','):'•••';
+ $('adj-method').textContent=show?adjustResult.method:'Valor oculto';
+}
+function clearAdjustment(clearFields=false){
+ adjustResult=null;paint($('adj-sample'),null);$('adj-sample').setAttribute('aria-label','Tira de pH sin usar');$('adj-sample-caption').textContent='Sin utilizar';
+ $('adj-moving').hidden=true;$('adj-position').disabled=true;$('adj-poslabel').textContent='Desplazar tira';$('adj-show').disabled=true;$('adj-show').checked=false;showAdjusted();
+ if(clearFields){adjFields.forEach(id=>{$(id).value=id==='adj-reagent'?'hcl':'';$(id).removeAttribute('aria-invalid')});$('adj-tube-label').textContent='HCl';$('adj-error').textContent='';}
+}
+function calculateAdjustment(){
+ $('adj-error').textContent='';adjFields.forEach(id=>$(id).removeAttribute('aria-invalid'));clearAdjustment();
+ try{
+  if(!result)throw Error('Prepara primero una disolución.');
+  const vdis=n('adj-vdis'),vadd=n('adj-vol'),conc=n('adj-conc'),reag=$('adj-reagent').value;
+  if(!Number.isFinite(vdis)||vdis<=0||vdis>result.vol)invalid('adj-vdis','Introduce un volumen mayor que 0 y no superior al preparado ('+fmt(result.vol)+' mL).');
+  if(!Number.isFinite(vadd)||vadd<0)invalid('adj-vol','Introduce un volumen añadido no negativo, en µL.');
+  if(vadd>0&&(!Number.isFinite(conc)||conc<=0))invalid('adj-conc','Introduce una concentración molar positiva.');
+  const ph=vadd===0?result.ph:solveAdjusted(result.ca,result.cb,result.pka,vdis,conc,vadd,reag);
+  if(!Number.isFinite(ph))throw Error('Los valores introducidos quedan fuera del intervalo numérico.');
+  adjustResult={ph,method:vadd===0?result.method:'Equilibrio químico'};
+  const colors=colorAt(ph);paint($('adj-sample'),colors);paint($('adj-moving'),colors);
+  $('adj-sample').setAttribute('aria-label','Tira de pH coloreada');$('adj-sample-caption').textContent='Tira utilizada';
+  $('adj-moving').hidden=false;$('adj-position').disabled=false;$('adj-show').disabled=false;
+  adjustPosition(7);$('adj-show').checked=false;showAdjusted();
+ }catch(e){$('adj-error').textContent=e.message}
+}
+$('adj-reagent').addEventListener('change',()=>{$('adj-tube-label').textContent=$('adj-reagent').value==='hcl'?'HCl':'NaOH'});
+adjFields.forEach(id=>$(id).addEventListener('input',()=>{if(adjustResult)clearAdjustment();$('adj-error').textContent='';$(id).removeAttribute('aria-invalid')}));
+$('adj-mix').onclick=calculateAdjustment;
+$('adj-reset').onclick=()=>clearAdjustment(true);
+$('adj-show').addEventListener('change',showAdjusted);
+$('adj-position').addEventListener('input',e=>adjustPosition(e.target.value));
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(adjustResult&&activeTab==='adjust')adjustPosition($('adj-position').value)}).observe(adjTrack);
+function adjustDrag(e){adjustPosition(coordinateToPH(adjTrack,e.clientX))}
+$('adj-moving').addEventListener('pointerdown',e=>{e.preventDefault();$('adj-moving').setPointerCapture(e.pointerId);adjustDrag(e)});
+$('adj-moving').addEventListener('pointermove',e=>{if($('adj-moving').hasPointerCapture(e.pointerId))adjustDrag(e)});
+adjTrack.addEventListener('pointerdown',e=>{if(adjustResult&&!$('adj-moving').contains(e.target))adjustDrag(e)});
+
+clearResult();
+})();
+</script>
+</div>
+
+
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
